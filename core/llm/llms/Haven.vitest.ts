@@ -67,7 +67,7 @@ vi.mock("haven-proxy/config", () => ({
 vi.mock("haven-proxy/catalog", () => ({
   resolveCatalog: vi.fn(async () => ({
     models: [],
-    servableIds: ["gpt-oss-120b", "glm-5-2"],
+    servableIds: ["gpt-oss-120b", "glm-5-3"],
     source: "builtin",
   })),
 }));
@@ -268,12 +268,11 @@ describe("Haven provider", () => {
     );
   });
 
-  test("sets context lengths from the builtin catalog, config wins", () => {
+  test("defaults to the conservative context length, config wins", () => {
     expect(makeHaven().contextLength).toBe(131072);
-    expect(makeHaven({ model: "glm-5-2" }).contextLength).toBe(200000);
-    expect(makeHaven({ model: "kimi-k3" }).contextLength).toBe(200000);
+    expect(makeHaven({ model: "glm-5-3" }).contextLength).toBe(131072);
     expect(
-      makeHaven({ model: "glm-5-2", contextLength: 12345 }).contextLength,
+      makeHaven({ model: "glm-5-3", contextLength: 12345 }).contextLength,
     ).toBe(12345);
   });
 });

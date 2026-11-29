@@ -255,13 +255,15 @@ export const PROVIDER_TOOL_SUPPORT: Record<string, (model: string) => boolean> =
     },
     haven: (model) => {
       // From the Haven catalog's tool_call flags (haven-proxy defaults.js /
-      // GET {root}/pricing/). gemma4-31b and deepseek-v4-flash lack tool_call.
+      // GET {root}/pricing/). gemma4-31b lacks tool_call. glm-5-3 and
+      // kimi-k3-1-pro inherit the flag of the models they replaced; the
+      // backend publishes no flag for them or for deepseek-v4-1-flash.
       const lower = model.toLowerCase();
       return [
-        "glm-5-2",
+        "glm-5-3",
         "gpt-oss-120b",
         "gpt-oss-safeguard-120b",
-        "kimi-k3",
+        "kimi-k3-1-pro",
         "llama3-3-70b",
       ].some((m) => lower.startsWith(m));
     },

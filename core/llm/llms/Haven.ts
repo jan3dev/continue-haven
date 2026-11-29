@@ -11,12 +11,9 @@ import OpenAI from "./OpenAI.js";
 
 const HAVEN_API_ROOT = "https://ankara.aquabtc.com/api/v1/haven";
 
-// Context windows from haven-proxy's builtin catalog (defaults.js). The live
-// list is GET {root}/pricing/; these only refresh with extension releases.
-const MODEL_CONTEXT_LENGTHS: Record<string, number> = {
-  "glm-5-2": 200_000,
-  "kimi-k3": 200_000,
-};
+// haven-proxy's conservative floor (defaults.js DEFAULT_LIMIT). GET
+// {root}/pricing/ publishes no per-model limits, and a high guess would
+// truncate real requests; users can raise it with `contextLength` in config.
 const DEFAULT_HAVEN_CONTEXT_LENGTH = 131_072;
 
 /**
@@ -57,8 +54,7 @@ class Haven extends OpenAI {
       "",
     );
     if (!options.contextLength) {
-      this._contextLength =
-        MODEL_CONTEXT_LENGTHS[options.model] ?? DEFAULT_HAVEN_CONTEXT_LENGTH;
+      this._contextLength = DEFAULT_HAVEN_CONTEXT_LENGTH;
     }
   }
 
