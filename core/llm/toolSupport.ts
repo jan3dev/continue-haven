@@ -253,6 +253,20 @@ export const PROVIDER_TOOL_SUPPORT: Record<string, (model: string) => boolean> =
       const lower = model.toLowerCase();
       return lower.startsWith("mercury-2");
     },
+    haven: (model) => {
+      // From the Haven catalog's tool_call flags (haven-proxy defaults.js /
+      // GET {root}/pricing/). gemma4-31b lacks tool_call. glm-5-3 and
+      // kimi-k3-1-pro inherit the flag of the models they replaced; the
+      // backend publishes no flag for them or for deepseek-v4-1-flash.
+      const lower = model.toLowerCase();
+      return [
+        "glm-5-3",
+        "gpt-oss-120b",
+        "gpt-oss-safeguard-120b",
+        "kimi-k3-1-pro",
+        "llama3-3-70b",
+      ].some((m) => lower.startsWith(m));
+    },
     deepseek: (model) => {
       // https://api-docs.deepseek.com/quick_start/pricing
       // https://api-docs.deepseek.com/guides/function_calling
