@@ -1,0 +1,77 @@
+name: Haven Release VSIX
+
+# Fork-only release path. The upstream release workflows (main.yaml,
+# preview.yaml) publish to continuedev/continue and the VS Code Marketplace
+# with secrets this fork does not have; they skip their builds for -haven tags.
+on:
+  release:
+    types: [published] # fires for releases and pre-releases
+
+  # Manual run = build only. The VSIX files stay as run artifacts.
+  workflow_dispatch:
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.release.tag_name, 'v') &&
+      endsWith(github.event.release.tag_name, '-haven'))
+    runs-on: ${{ matrix.runner }}
+    # A cold-cache build has hit the 10-minute cap of pr-build-upload-vsix.yaml.
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - platform: linux
+            arch: x64
+            runner: ubuntu-latest
+          - platform: win32
+            arch: x64
+            runner: windows-latest
+          - platform: darwin
+            arch: arm64
+            runner: macos-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Build VS Code extension
+        uses: ./.github/actions/build-vscode-extension
+        with:
+          platform: ${{ matrix.platform }}
+          arch: ${{ matrix.arch }}
+          npm_config_arch: ${{ matrix.arch }}
+          # Empty on a manual run, which the action treats as a normal build.
+          pre-release: ${{ github.event.release.prerelease }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload .vsix artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}-${{ matrix.arch }}-vsix
+          path: "extensions/vscode/*.vsix"
+          if-no-files-found: error
+
+  attach:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "*-vsix"
+          path: vsix-artifacts
+          merge-multiple: true
+
+      - name: Attach VSIX files to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Passed through env so the tag name is never expanded into the script.
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$TAG_NAME" vsix-artifacts/*.vsix \
+            --repo "$GITHUB_REPOSITORY" --clobber
