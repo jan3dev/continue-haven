@@ -1,8 +1,8 @@
 name: CLI PR Checks
 
+# The fork does not run the upstream CLI suite on PRs; run it by hand when needed.
 on:
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read

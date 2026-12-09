@@ -1,10 +1,9 @@
 name: PR Checks
 
-# PR Checks run on all PRs to the main branch and must pass before merging.
+# Upstream suite. The fork does not run it on PRs (only the VSIX builds in
+# pr-build-upload-vsix.yaml); run it by hand when needed.
 on:
-  pull_request:
-    branches:
-      - main
+  workflow_dispatch:
 
   push:
     branches:
